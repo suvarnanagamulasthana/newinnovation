@@ -1,3 +1,5 @@
+from io import BytesIO
+from zipfile import ZipFile
 from datetime import date
 from decimal import Decimal
 
@@ -6,6 +8,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .models import Donation, Donor, Expense, Kutumba
+from .templatetags.money import inr
 
 
 class LedgerTests(TestCase):
@@ -31,7 +34,7 @@ class LedgerTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Family A")
         self.assertContains(response, "Family B")
-        self.assertContains(response, "₹1250.00", html=False)
+        self.assertContains(response, "₹1,250.00", html=False)
 
     def test_ledger_requires_login(self):
         self.client.logout()
@@ -83,3 +86,46 @@ class LedgerTests(TestCase):
         self.assertEqual(response["Content-Type"], "text/csv; charset=utf-8")
         self.assertContains(response, "'=Example Donor", html=False)
         self.assertContains(response, "Family A, Family B", html=False)
+
+    def test_transactions_show_donor_and_kutumba_in_separate_columns(self):
+        self.donor.name = "Nikhil"
+        self.donor.save()
+        donation = Donation.objects.create(donor=self.donor, amount=Decimal("200000.00"), date=date(2027, 1, 1))
+        donation.kutumbas.add(self.kutumba_one, self.kutumba_two)
+
+        response = self.client.get(reverse("transactions"))
+
+        self.assertContains(response, "<th>Details</th>", html=False)
+        self.assertContains(response, "<th>Kutumba</th>", html=False)
+        self.assertContains(response, "Nikhil")
+        self.assertContains(response, "Family A, Family B")
+        self.assertContains(response, "₹2,00,000.00")
+
+    def test_excel_export_includes_chart_and_kutumba_details(self):
+        donation = Donation.objects.create(donor=self.donor, amount=Decimal("200000.00"), date=date(2027, 1, 1))
+        donation.kutumbas.add(self.kutumba_one, self.kutumba_two)
+
+        response = self.client.get(reverse("export_excel"))
+
+        self.assertEqual(
+            response["Content-Type"],
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        )
+        with ZipFile(BytesIO(response.content)) as workbook:
+            self.assertIn("xl/charts/chart1.xml", workbook.namelist())
+            self.assertIn("Kutumba Summary", workbook.read("xl/workbook.xml").decode())
+            self.assertIn("Family A", workbook.read("xl/sharedStrings.xml").decode())
+
+    def test_report_contains_printable_chart_and_pdf_action(self):
+        donation = Donation.objects.create(donor=self.donor, amount=Decimal("200000.00"), date=date(2027, 1, 1))
+        donation.kutumbas.add(self.kutumba_one, self.kutumba_two)
+
+        response = self.client.get(reverse("reports"))
+
+        self.assertContains(response, "Save as PDF")
+        self.assertContains(response, "window.print()")
+        self.assertContains(response, "Donation and expense totals by kutumba")
+        self.assertContains(response, "₹2,00,000.00")
+
+    def test_inr_filter_uses_indian_digit_grouping(self):
+        self.assertEqual(inr(Decimal("200000.00")), "₹2,00,000.00")

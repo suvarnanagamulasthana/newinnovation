@@ -79,6 +79,22 @@ td small { display: block; margin-top: 4px; color: var(--muted); font-size: 11px
 .filter-form .field { min-width: 150px; margin-bottom: 0; }
 .filter-form .button { margin-bottom: 0; }
 .report-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 20px 0 0; }
+.chart-legend { display: flex; gap: 18px; margin: 0 0 10px 118px; color: var(--muted); font-size: 12px; }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+.donation-dot { background: #3d8051; }
+.expense-dot { background: #c47a57; }
+.kutumba-chart { margin-bottom: 22px; }
+.chart-row { display: grid; grid-template-columns: minmax(110px, 180px) minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #edf0ed; break-inside: avoid; }
+.chart-label { overflow-wrap: anywhere; font-size: 12px; font-weight: 650; }
+.chart-bars { display: grid; gap: 4px; }
+.chart-bar-line { display: grid; grid-template-columns: 58px minmax(50px, 1fr) 115px; align-items: center; gap: 8px; min-height: 12px; }
+.bar-label { color: var(--muted); font-size: 10px; }
+.bar-track { height: 8px; overflow: hidden; border-radius: 5px; background: #f0f3f0; }
+.bar { height: 100%; min-width: 0; border-radius: inherit; }
+.donation-bar { background: #3d8051; }
+.expense-bar { background: #c47a57; }
+.chart-bar-line strong { color: var(--muted); font-size: 10px; font-weight: 600; text-align: right; white-space: nowrap; }
 .table-total { background: #f7f9f7; font-weight: 650; }
 .notice { margin-bottom: 16px; padding: 12px 14px; border-radius: 7px; color: var(--green-dark); background: var(--green-soft); font-size: 14px; }
 .notice.error { color: var(--red); background: #f9ecea; }
@@ -106,4 +122,19 @@ td small { display: block; margin-top: 4px; color: var(--muted); font-size: 11px
   .filter-form { align-items: stretch; flex-direction: column; }
   .filter-form .field { width: 100%; }
   .field ul { grid-template-columns: 1fr; }
+  .chart-row { grid-template-columns: 1fr; gap: 5px; }
+  .chart-legend { margin-left: 0; }
+}
+
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body { color: #1c2a22; background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .topbar, .no-print, .export-actions, .notice { display: none !important; }
+  .page { width: 100%; margin: 0; }
+  .page-heading { margin: 0 0 12px; }
+  .panel, .summary-card { border-color: #d7ded8; box-shadow: none; break-inside: avoid; }
+  .chart-row { grid-template-columns: minmax(110px, 180px) minmax(0, 1fr); }
+  .kutumba-chart { break-inside: auto; }
+  table { font-size: 10px; }
+  th, td { padding: 6px 8px; }
 }

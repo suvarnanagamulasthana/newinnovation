@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load money %}
 {% block title %}Overview · Suvarna Mulasthana Accounts{% endblock %}
 {% block content %}
 <div class="page-heading">
@@ -15,15 +16,15 @@
 <section class="summary-grid">
   <article class="summary-card">
     <span class="summary-label">Donations this month</span>
-    <strong>₹{{ month_donations|floatformat:2 }}</strong>
+    <strong>{{ month_donations|inr }}</strong>
   </article>
   <article class="summary-card">
     <span class="summary-label">Expenses this month</span>
-    <strong>₹{{ month_expenses|floatformat:2 }}</strong>
+    <strong>{{ month_expenses|inr }}</strong>
   </article>
   <article class="summary-card highlight">
     <span class="summary-label">Net this month</span>
-    <strong>₹{{ month_balance|floatformat:2 }}</strong>
+    <strong>{{ month_balance|inr }}</strong>
   </article>
   <article class="summary-card">
     <span class="summary-label">Donors</span>
@@ -46,11 +47,11 @@
             {% if item.donor_id %}
               <td><span class="badge income">Donation</span></td>
               <td>{{ item.donor.name }}<small>{% for kutumba in item.kutumbas.all %}{{ kutumba.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</small></td>
-              <td class="amount income-text">+ ₹{{ item.amount|floatformat:2 }}</td>
+              <td class="amount income-text">+ {{ item.amount|inr }}</td>
             {% else %}
               <td><span class="badge expense">Expense</span></td>
               <td>{{ item.category }}{% if item.paid_to %}<small>Paid to {{ item.paid_to }}</small>{% endif %}</td>
-              <td class="amount expense-text">− ₹{{ item.amount|floatformat:2 }}</td>
+              <td class="amount expense-text">− {{ item.amount|inr }}</td>
             {% endif %}
           </tr>
           {% endfor %}

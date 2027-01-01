@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load money %}
 {% block title %}Transactions · Suvarna Mulasthana Accounts{% endblock %}
 {% block content %}
 <div class="page-heading">
@@ -25,13 +26,13 @@
             <td>{{ item.donor.name }}{% if item.reference %}<small>Ref: {{ item.reference }}</small>{% endif %}</td>
             <td>{% for kutumba in item.kutumbas.all %}{{ kutumba.name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
             <td>{{ item.get_payment_method_display }}</td>
-            <td class="amount income-text">+ ₹{{ item.amount|floatformat:2 }}</td>
+            <td class="amount income-text">+ {{ item.amount|inr }}</td>
           {% else %}
             <td><span class="badge expense">Expense</span></td>
             <td>{{ item.category }}{% if item.paid_to %}<small>Paid to {{ item.paid_to }}</small>{% endif %}{% if item.reference %}<small>Ref: {{ item.reference }}</small>{% endif %}</td>
             <td>{{ item.kutumba|default:"General" }}</td>
             <td>{{ item.get_payment_method_display }}</td>
-            <td class="amount expense-text">− ₹{{ item.amount|floatformat:2 }}</td>
+            <td class="amount expense-text">− {{ item.amount|inr }}</td>
           {% endif %}
         </tr>
         {% endfor %}

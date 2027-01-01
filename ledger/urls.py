@@ -12,4 +12,5 @@ urlpatterns = [
     path("transactions/", views.transactions, name="transactions"),
     path("reports/", views.reports, name="reports"),
     path("reports/export.csv", views.export_csv, name="export_csv"),
+    path("reports/export.xlsx", views.export_excel, name="export_excel"),
 ]
