@@ -5,8 +5,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#19452c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>{% block title %}Suvarna Mulasthana Accounts{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'ledger/app.css' %}">
+  <link rel="manifest" href="{% static 'ledger/manifest.webmanifest' %}">
+  <link rel="apple-touch-icon" href="{% static 'ledger/icon-192.png' %}">
+  <script src="{% static 'ledger/install.js' %}" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -29,6 +34,7 @@
         <a {% if request.resolver_match.url_name == "reports" %}class="active" aria-current="page"{% endif %} href="{% url 'reports' %}">Reports</a>
         {% if user.is_staff %}<a href="{% url 'admin:index' %}">Manage</a>{% endif %}
       </nav>
+      <button class="install-app" id="install-app" type="button">Install app</button>
       <form class="logout-form" method="post" action="{% url 'logout' %}">
         {% csrf_token %}
         <span class="user-name">{{ user.get_short_name|default:user.username }}</span>
@@ -42,5 +48,13 @@
     {% endfor %}
     {% block content %}{% endblock %}
   </main>
+  <dialog class="install-dialog" id="install-help" aria-labelledby="install-title">
+    <form method="dialog" class="dialog-close"><button class="link-button" aria-label="Close install instructions">Close</button></form>
+    <p class="eyebrow">Suvarna Mulasthana</p>
+    <h2 id="install-title">Add the app to your home screen</h2>
+    <p class="muted"><strong>Android:</strong> In Chrome, open the ⋮ menu and tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</p>
+    <p class="muted"><strong>iPhone:</strong> In Safari, tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</p>
+    <p class="install-note">An internet connection is needed to sign in and work with account records.</p>
+  </dialog>
 </body>
 </html>

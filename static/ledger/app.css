@@ -33,7 +33,18 @@ nav a:hover, nav a.active { color: #fff; background: #ffffff19; }
 .text-link:hover { color: var(--green); }
 .logout-form { display: flex; align-items: center; gap: 13px; color: #e4ece4; font-size: 13px; }
 .user-name { max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.install-app { min-height: 36px; border: 1px solid #d7b45f88; border-radius: 7px; padding: 0 12px; color: #f0d992; background: #ffffff0b; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.install-app:hover { border-color: var(--gold); background: #ffffff18; }
 .link-button { border: 0; padding: 0; background: transparent; cursor: pointer; font: inherit; }
+.install-dialog { width: min(460px, calc(100vw - 32px)); padding: 28px; border: 1px solid var(--line); border-radius: 15px; color: var(--ink); background: var(--paper); box-shadow: 0 24px 80px #102f2066; }
+.install-dialog::backdrop { background: #102f2080; backdrop-filter: blur(3px); }
+.install-dialog h2 { margin: 0 0 16px; font-size: 23px; }
+.install-dialog .muted { margin: 12px 0; line-height: 1.6; }
+.install-dialog .muted strong { color: var(--ink); }
+.install-dialog .eyebrow { margin-bottom: 7px; }
+.dialog-close { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.dialog-close button { color: var(--green); }
+.install-note { margin: 18px 0 0; padding: 12px; border-radius: 8px; color: var(--green-dark); background: var(--green-soft); font-size: 12px; line-height: 1.5; }
 .page { width: min(1120px, 92vw); margin: 38px auto 72px; }
 .page-heading, .section-heading { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
 .page-heading { margin-bottom: 24px; }
@@ -153,6 +164,7 @@ td small { display: block; margin-top: 4px; color: var(--muted); font-size: 11px
   .topbar { padding: 12px 4vw; flex-wrap: wrap; gap: 12px 18px; }
   nav { order: 3; width: 100%; overflow-x: auto; gap: 3px; padding-bottom: 3px; }
   nav a { white-space: nowrap; }
+  .install-app { margin-left: auto; }
   .logout-form { margin-left: auto; }
   .page { margin-top: 26px; }
   .page-heading { align-items: flex-start; flex-direction: column; }

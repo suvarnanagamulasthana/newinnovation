@@ -1,3 +1,4 @@
+import json
 import os
 from io import BytesIO
 from zipfile import ZipFile
@@ -5,6 +6,7 @@ from datetime import date
 from decimal import Decimal
 from unittest.mock import patch
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.core.management.base import CommandError
@@ -33,6 +35,32 @@ class LedgerTests(TestCase):
         self.assertContains(response, "Every offering matters.")
         self.assertContains(response, "DONOR COMMUNITY")
         self.assertContains(response, "Record a donation")
+
+    def test_dashboard_includes_installable_app_manifest_and_instructions(self):
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertContains(response, 'rel="manifest"')
+        self.assertContains(response, "manifest.webmanifest")
+        self.assertContains(response, "Install app")
+        self.assertContains(response, "Add to Home Screen")
+
+        manifest_path = settings.BASE_DIR / "static" / "ledger" / "manifest.webmanifest"
+        manifest = json.loads(manifest_path.read_text())
+        self.assertEqual(manifest["display"], "standalone")
+        self.assertEqual(manifest["start_url"], "/")
+        for icon in manifest["icons"]:
+            self.assertTrue((settings.BASE_DIR / "static" / icon["src"].removeprefix("/static/")).is_file())
+
+    def test_service_worker_is_public_scoped_to_app_and_does_not_cache_account_pages(self):
+        self.client.logout()
+
+        response = self.client.get(reverse("service_worker"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Service-Worker-Allowed"], "/")
+        self.assertEqual(response["Cache-Control"], "no-cache")
+        self.assertContains(response, 'event.request.mode !== "navigate"')
+        self.assertContains(response, 'caches.match(OFFLINE_URL)')
 
     def test_donation_is_attributed_to_each_donor_kutumba_in_report(self):
         donation = Donation.objects.create(
