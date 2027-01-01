@@ -105,6 +105,113 @@ class LedgerTests(TestCase):
         self.assertContains(response, "Family A, Family B")
         self.assertContains(response, "₹2,00,000.00")
 
+    def test_only_staff_can_edit_or_delete_financial_records_or_edit_donors(self):
+        donation = Donation.objects.create(donor=self.donor, amount=Decimal("125.00"), date=date(2027, 1, 1))
+        expense = Expense.objects.create(amount=Decimal("25.00"), category="Flowers", date=date(2027, 1, 1))
+
+        for url in (
+            reverse("donor_edit", args=[self.donor.pk]),
+            reverse("donation_edit", args=[donation.pk]),
+            reverse("donation_delete", args=[donation.pk]),
+            reverse("expense_edit", args=[expense.pk]),
+            reverse("expense_delete", args=[expense.pk]),
+        ):
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 403)
+
+        self.assertTrue(Donation.objects.filter(pk=donation.pk).exists())
+        self.assertTrue(Expense.objects.filter(pk=expense.pk).exists())
+
+    def test_staff_can_edit_donations_without_changing_kutumba_snapshot(self):
+        admin = get_user_model().objects.create_user(
+            username="accounts-admin",
+            password="test-password-123",
+            is_staff=True,
+        )
+        donation = Donation.objects.create(donor=self.donor, amount=Decimal("125.00"), date=date(2027, 1, 1))
+        donation.kutumbas.add(self.kutumba_one, self.kutumba_two)
+        self.donor.kutumbas.remove(self.kutumba_two)
+        self.client.force_login(admin)
+
+        response = self.client.post(
+            reverse("donation_edit", args=[donation.pk]),
+            {
+                "donor": str(self.donor.pk),
+                "date": "2027-01-02",
+                "amount": "250.00",
+                "payment_method": "upi",
+                "reference": "UPI-456",
+                "notes": "Corrected amount",
+            },
+        )
+
+        self.assertRedirects(response, reverse("transactions"))
+        donation.refresh_from_db()
+        self.assertEqual(donation.amount, Decimal("250.00"))
+        self.assertEqual(donation.date, date(2027, 1, 2))
+        self.assertSetEqual(set(donation.kutumbas.all()), {self.kutumba_one, self.kutumba_two})
+
+    def test_staff_can_edit_expenses(self):
+        admin = get_user_model().objects.create_user(
+            username="accounts-admin",
+            password="test-password-123",
+            is_staff=True,
+        )
+        expense = Expense.objects.create(amount=Decimal("25.00"), category="Flowers", date=date(2027, 1, 1))
+        self.client.force_login(admin)
+
+        response = self.client.post(
+            reverse("expense_edit", args=[expense.pk]),
+            {
+                "date": "2027-01-02",
+                "amount": "35.00",
+                "category": "Maintenance",
+                "paid_to": "Local supplier",
+                "kutumba": str(self.kutumba_one.pk),
+                "payment_method": "upi",
+                "reference": "UPI-789",
+                "notes": "",
+            },
+        )
+
+        self.assertRedirects(response, reverse("transactions"))
+        expense.refresh_from_db()
+        self.assertEqual(expense.amount, Decimal("35.00"))
+        self.assertEqual(expense.category, "Maintenance")
+
+    def test_staff_only_actions_are_hidden_from_regular_users(self):
+        donation = Donation.objects.create(donor=self.donor, amount=Decimal("125.00"), date=date(2027, 1, 1))
+        response = self.client.get(reverse("transactions"))
+
+        self.assertNotContains(response, reverse("donation_edit", args=[donation.pk]))
+        self.assertNotContains(response, reverse("admin:index"))
+
+        admin = get_user_model().objects.create_user(
+            username="accounts-admin",
+            password="test-password-123",
+            is_staff=True,
+        )
+        self.client.force_login(admin)
+        response = self.client.get(reverse("transactions"))
+        self.assertContains(response, reverse("donation_edit", args=[donation.pk]))
+
+    def test_staff_deletion_requires_confirmation_post(self):
+        admin = get_user_model().objects.create_user(
+            username="accounts-admin",
+            password="test-password-123",
+            is_staff=True,
+        )
+        expense = Expense.objects.create(amount=Decimal("25.00"), category="Flowers", date=date(2027, 1, 1))
+        self.client.force_login(admin)
+
+        confirm = self.client.get(reverse("expense_delete", args=[expense.pk]))
+        self.assertEqual(confirm.status_code, 200)
+        self.assertTrue(Expense.objects.filter(pk=expense.pk).exists())
+
+        response = self.client.post(reverse("expense_delete", args=[expense.pk]))
+        self.assertRedirects(response, reverse("transactions"))
+        self.assertFalse(Expense.objects.filter(pk=expense.pk).exists())
+
     def test_excel_export_includes_chart_and_kutumba_details(self):
         donation = Donation.objects.create(donor=self.donor, amount=Decimal("200000.00"), date=date(2027, 1, 1))
         donation.kutumbas.add(self.kutumba_one, self.kutumba_two)

@@ -13,14 +13,14 @@
   {% if donors %}
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Name</th><th>Phone</th><th>Kutumba</th><th></th></tr></thead>
+        <thead><tr><th>Name</th><th>Phone</th><th>Kutumba</th>{% if user.is_staff %}<th>Actions</th>{% endif %}</tr></thead>
         <tbody>
           {% for donor in donors %}
           <tr>
             <td>{{ donor.name }}</td>
             <td>{{ donor.phone|default:"—" }}</td>
             <td>{% for kutumba in donor.kutumbas.all %}<span class="badge neutral">{{ kutumba.name }}</span>{% empty %}—{% endfor %}</td>
-            <td><a class="text-link" href="{% url 'donor_edit' donor.pk %}">Edit</a></td>
+            {% if user.is_staff %}<td><a class="text-link" href="{% url 'donor_edit' donor.pk %}">Edit</a></td>{% endif %}
           </tr>
           {% endfor %}
         </tbody>

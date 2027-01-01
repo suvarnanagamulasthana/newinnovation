@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Confirm deletion · Suvarna Mulasthana Accounts{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Admin action</p>
+    <h1>Delete this entry?</h1>
+    <p class="muted">This action cannot be undone.</p>
+  </div>
+</div>
+<section class="panel form-panel">
+  <div class="record-summary">
+    <strong>{{ title }}</strong>
+    <span>{{ transaction.date|date:"d M Y" }}</span>
+    <span class="amount">{% if transaction.donor_id %}+{% else %}−{% endif %} {{ transaction.amount|inr }}</span>
+  </div>
+  <form method="post" class="actions">
+    {% csrf_token %}
+    <a class="button secondary" href="{% url 'transactions' %}">Keep entry</a>
+    <button class="button danger-button" type="submit">Delete entry</button>
+  </form>
+</section>
+{% endblock %}

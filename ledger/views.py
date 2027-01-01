@@ -1,11 +1,13 @@
 import csv
 from datetime import date
 from decimal import Decimal
+from functools import wraps
 from io import BytesIO
 
 import xlsxwriter
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from django.db.models import Sum
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -13,6 +15,16 @@ from django.utils import timezone
 
 from .forms import DonationForm, DonorForm, ExpenseForm
 from .models import Donation, Donor, Expense, Kutumba
+
+
+def _staff_required(view_func):
+    @wraps(view_func)
+    def wrapped(request, *args, **kwargs):
+        if not request.user.is_staff:
+            raise PermissionDenied
+        return view_func(request, *args, **kwargs)
+
+    return wrapped
 
 
 def _date_range(request):
@@ -164,6 +176,7 @@ def donor_create(request):
 
 
 @login_required
+@_staff_required
 def donor_edit(request, pk):
     donor = get_object_or_404(Donor, pk=pk)
     form = DonorForm(request.POST or None, instance=donor)
@@ -184,7 +197,30 @@ def donation_create(request):
         donation.kutumbas.set(donation.donor.kutumbas.all())
         messages.success(request, "Donation recorded.")
         return redirect("transactions")
-    return render(request, "ledger/entry_form.html", {"form": form, "title": "Record donation"})
+    return render(
+        request,
+        "ledger/entry_form.html",
+        {"form": form, "title": "Record donation", "submit_label": "Record donation"},
+    )
+
+
+@login_required
+@_staff_required
+def donation_edit(request, pk):
+    donation = get_object_or_404(Donation, pk=pk)
+    original_donor_id = donation.donor_id
+    form = DonationForm(request.POST or None, instance=donation)
+    if request.method == "POST" and form.is_valid():
+        donation = form.save()
+        if donation.donor_id != original_donor_id:
+            donation.kutumbas.set(donation.donor.kutumbas.all())
+        messages.success(request, "Donation updated.")
+        return redirect("transactions")
+    return render(
+        request,
+        "ledger/entry_form.html",
+        {"form": form, "title": "Edit donation", "submit_label": "Save changes"},
+    )
 
 
 @login_required
@@ -196,7 +232,53 @@ def expense_create(request):
         expense.save()
         messages.success(request, "Expense recorded.")
         return redirect("transactions")
-    return render(request, "ledger/entry_form.html", {"form": form, "title": "Record expense"})
+    return render(
+        request,
+        "ledger/entry_form.html",
+        {"form": form, "title": "Record expense", "submit_label": "Record expense"},
+    )
+
+
+@login_required
+@_staff_required
+def expense_edit(request, pk):
+    expense = get_object_or_404(Expense, pk=pk)
+    form = ExpenseForm(request.POST or None, instance=expense)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Expense updated.")
+        return redirect("transactions")
+    return render(
+        request,
+        "ledger/entry_form.html",
+        {"form": form, "title": "Edit expense", "submit_label": "Save changes"},
+    )
+
+
+def _delete_transaction(request, transaction, title):
+    if request.method == "POST":
+        transaction.delete()
+        messages.success(request, f"{title} deleted.")
+        return redirect("transactions")
+    return render(
+        request,
+        "ledger/delete_confirmation.html",
+        {"title": title, "transaction": transaction},
+    )
+
+
+@login_required
+@_staff_required
+def donation_delete(request, pk):
+    donation = get_object_or_404(Donation.objects.select_related("donor"), pk=pk)
+    return _delete_transaction(request, donation, f"Donation from {donation.donor.name}")
+
+
+@login_required
+@_staff_required
+def expense_delete(request, pk):
+    expense = get_object_or_404(Expense, pk=pk)
+    return _delete_transaction(request, expense, f"{expense.category} expense")
 
 
 @login_required

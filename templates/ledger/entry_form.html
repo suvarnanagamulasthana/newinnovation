@@ -14,7 +14,7 @@
       </div>
     {% endfor %}
     {% if form.non_field_errors %}<div class="notice error">{{ form.non_field_errors }}</div>{% endif %}
-    <div class="actions"><a class="button secondary" href="{% url 'transactions' %}">Cancel</a><button class="button primary" type="submit">Save entry</button></div>
+    <div class="actions"><a class="button secondary" href="{% url 'transactions' %}">Cancel</a><button class="button primary" type="submit">{{ submit_label|default:"Save entry" }}</button></div>
   </form>
 </section>
 {% endblock %}

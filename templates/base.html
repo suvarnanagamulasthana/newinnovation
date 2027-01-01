@@ -4,28 +4,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#19452c">
   <title>{% block title %}Suvarna Mulasthana Accounts{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'ledger/app.css' %}">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
     <a class="brand" href="{% url 'dashboard' %}">Suvarna Mulasthana <span>Accounts</span></a>
     {% if user.is_authenticated %}
       <nav aria-label="Main navigation">
-        <a href="{% url 'dashboard' %}">Overview</a>
-        <a href="{% url 'donors' %}">Donors</a>
-        <a href="{% url 'transactions' %}">Transactions</a>
-        <a href="{% url 'reports' %}">Reports</a>
-        <a href="{% url 'admin:index' %}">Manage</a>
+        <a {% if request.resolver_match.url_name == "dashboard" %}class="active" aria-current="page"{% endif %} href="{% url 'dashboard' %}">Overview</a>
+        <a {% if request.resolver_match.url_name == "donors" or request.resolver_match.url_name == "donor_create" or request.resolver_match.url_name == "donor_edit" %}class="active" aria-current="page"{% endif %} href="{% url 'donors' %}">Donors</a>
+        <a {% if request.resolver_match.url_name == "transactions" or request.resolver_match.url_name == "donation_create" or request.resolver_match.url_name == "expense_create" or request.resolver_match.url_name == "donation_edit" or request.resolver_match.url_name == "expense_edit" %}class="active" aria-current="page"{% endif %} href="{% url 'transactions' %}">Transactions</a>
+        <a {% if request.resolver_match.url_name == "reports" %}class="active" aria-current="page"{% endif %} href="{% url 'reports' %}">Reports</a>
+        {% if user.is_staff %}<a href="{% url 'admin:index' %}">Manage</a>{% endif %}
       </nav>
       <form class="logout-form" method="post" action="{% url 'logout' %}">
         {% csrf_token %}
-        <span>{{ user.get_short_name|default:user.username }}</span>
+        <span class="user-name">{{ user.get_short_name|default:user.username }}</span>
         <button class="link-button" type="submit">Sign out</button>
       </form>
     {% endif %}
   </header>
-  <main class="page">
+  <main class="page" id="main">
     {% for message in messages %}
       <div class="notice {{ message.tags }}">{{ message }}</div>
     {% endfor %}
