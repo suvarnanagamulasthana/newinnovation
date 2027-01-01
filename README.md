@@ -6,14 +6,14 @@ A sign-in-protected web app for maintaining temple donations, donor details, kut
 
 - Record donations against a donor, including amount, date, payment method, and receipt/payment reference.
 - Save donor names, optional phone numbers, notes, and one or more kutumba affiliations.
-- Record expenses with category, optional payee, optional kutumba, and payment details.
+- Record expenses with category, optional payee, and payment details against the Suvarna Mulasthana account.
 - Review date-filtered transactions and donation/expense summaries.
 - Let authorized staff correct or remove entries, with confirmation before a deletion.
 - Export the kutumba summary, embedded chart, donations, and expenses to Excel.
 - Print or save the report as a PDF from the browser; export transaction records as CSV.
 - Manage authorized user accounts and the 18 kutumba names through Django admin.
 
-The initial kutumba labels are `Kutumba 01` through `Kutumba 18`; update them to the correct names through **Manage → Kutumba**. Each donation saves a snapshot of the donor's current kutumba affiliations. For donors linked to more than one kutumba, a donation is counted in full under each linked kutumba report, so kutumba totals may exceed overall donation totals.
+The initial kutumba labels are `Kutumba 01` through `Kutumba 18`; update them to the correct names through **Manage → Kutumba**. Kutumba affiliations are used for donors and donation receipts only. All expenses are temple-account payments and are not assigned to a kutumba. Each donation saves a snapshot of the donor's current kutumba affiliations. For donors linked to more than one kutumba, a donation is counted in full under each linked kutumba report, so kutumba totals may exceed overall donation totals.
 
 All signed-in users can record donations and expenses. Staff accounts can edit or delete financial entries and edit donor records; restrict staff access to trusted account administrators.
 

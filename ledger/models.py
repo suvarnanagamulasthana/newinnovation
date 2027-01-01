@@ -77,14 +77,6 @@ class Expense(models.Model):
     )
     category = models.CharField(max_length=100)
     paid_to = models.CharField(max_length=160, blank=True)
-    kutumba = models.ForeignKey(
-        Kutumba,
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True,
-        related_name="expenses",
-        help_text="Optional; leave blank for a general temple expense.",
-    )
     payment_method = models.CharField(max_length=12, choices=PAYMENT_METHODS, default="cash")
     reference = models.CharField(max_length=100, blank=True, help_text="Bill or payment reference, if any.")
     notes = models.TextField(blank=True)

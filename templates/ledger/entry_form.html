@@ -3,6 +3,7 @@
 {% block content %}
 <div class="page-heading"><div><p class="eyebrow">Temple accounts</p><h1>{{ title }}</h1></div></div>
 <section class="panel form-panel">
+  {% if account_note %}<p class="notice">{{ account_note }}</p>{% endif %}
   <form method="post">
     {% csrf_token %}
     {% for field in form %}

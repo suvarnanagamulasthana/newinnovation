@@ -16,7 +16,7 @@
   {% if records %}
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Kutumba</th><th>Method</th><th>Amount</th>{% if user.is_staff %}<th>Actions</th>{% endif %}</tr></thead>
+      <thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Kutumba / Paid from</th><th>Method</th><th>Amount</th>{% if user.is_staff %}<th>Actions</th>{% endif %}</tr></thead>
       <tbody>
         {% for item in records %}
         <tr>
@@ -31,7 +31,7 @@
           {% else %}
             <td><span class="badge expense">Expense</span></td>
             <td>{{ item.category }}{% if item.paid_to %}<small>Paid to {{ item.paid_to }}</small>{% endif %}{% if item.reference %}<small>Ref: {{ item.reference }}</small>{% endif %}</td>
-            <td>{{ item.kutumba|default:"General" }}</td>
+            <td>Suvarna Mulasthana</td>
             <td>{{ item.get_payment_method_display }}</td>
             <td class="amount expense-text">− {{ item.amount|inr }}</td>
             {% if user.is_staff %}<td class="row-actions"><a class="text-link" href="{% url 'expense_edit' item.pk %}">Edit</a><a class="text-link danger-link" href="{% url 'expense_delete' item.pk %}">Delete</a></td>{% endif %}

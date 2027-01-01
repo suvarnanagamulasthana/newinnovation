@@ -54,6 +54,9 @@ class LedgerTests(TestCase):
         self.assertIn(reverse("login"), response.url)
 
     def test_expense_entry_is_saved_with_recording_user(self):
+        form_response = self.client.get(reverse("expense_create"))
+        self.assertNotContains(form_response, "Kutumba")
+
         response = self.client.post(
             reverse("expense_create"),
             {
@@ -61,7 +64,6 @@ class LedgerTests(TestCase):
                 "amount": "325.50",
                 "category": "Maintenance",
                 "paid_to": "Local supplier",
-                "kutumba": str(self.kutumba_one.pk),
                 "payment_method": "upi",
                 "reference": "UPI-123",
                 "notes": "",
@@ -103,14 +105,29 @@ class LedgerTests(TestCase):
         self.donor.save()
         donation = Donation.objects.create(donor=self.donor, amount=Decimal("200000.00"), date=date(2027, 1, 1))
         donation.kutumbas.add(self.kutumba_one, self.kutumba_two)
+        Expense.objects.create(amount=Decimal("25.00"), category="Flowers", date=date(2027, 1, 1))
 
         response = self.client.get(reverse("transactions"))
 
         self.assertContains(response, "<th>Details</th>", html=False)
-        self.assertContains(response, "<th>Kutumba</th>", html=False)
+        self.assertContains(response, "<th>Kutumba / Paid from</th>", html=False)
         self.assertContains(response, "Nikhil")
         self.assertContains(response, "Family A, Family B")
+        self.assertContains(response, "Suvarna Mulasthana")
         self.assertContains(response, "₹2,00,000.00")
+
+    def test_expenses_are_reported_at_temple_account_level(self):
+        Expense.objects.create(amount=Decimal("325.50"), category="Maintenance", date=date(2027, 1, 1))
+
+        report = self.client.get(reverse("reports"))
+        self.assertContains(report, "Temple account expenses")
+        self.assertContains(report, "₹325.50")
+        self.assertContains(report, "Donations by kutumba")
+        self.assertNotContains(report, "Expenses by kutumba")
+
+        export = self.client.get(reverse("export_csv"))
+        self.assertContains(export, "Kutumba / Paid from", html=False)
+        self.assertContains(export, "Suvarna Mulasthana", html=False)
 
     def test_only_staff_can_edit_or_delete_financial_records_or_edit_donors(self):
         donation = Donation.objects.create(donor=self.donor, amount=Decimal("125.00"), date=date(2027, 1, 1))
@@ -174,7 +191,6 @@ class LedgerTests(TestCase):
                 "amount": "35.00",
                 "category": "Maintenance",
                 "paid_to": "Local supplier",
-                "kutumba": str(self.kutumba_one.pk),
                 "payment_method": "upi",
                 "reference": "UPI-789",
                 "notes": "",
@@ -222,6 +238,7 @@ class LedgerTests(TestCase):
     def test_excel_export_includes_chart_and_kutumba_details(self):
         donation = Donation.objects.create(donor=self.donor, amount=Decimal("200000.00"), date=date(2027, 1, 1))
         donation.kutumbas.add(self.kutumba_one, self.kutumba_two)
+        Expense.objects.create(amount=Decimal("325.50"), category="Maintenance", date=date(2027, 1, 1))
 
         response = self.client.get(reverse("export_excel"))
 
@@ -237,6 +254,8 @@ class LedgerTests(TestCase):
             self.assertIn("Donors", workbook_xml)
             self.assertIn("Family A", shared_strings)
             self.assertIn("Test Donor", shared_strings)
+            self.assertIn("Suvarna Mulasthana", shared_strings)
+            self.assertIn("Paid from", shared_strings)
 
     def test_report_contains_printable_chart_and_pdf_action(self):
         donation = Donation.objects.create(donor=self.donor, amount=Decimal("200000.00"), date=date(2027, 1, 1))
@@ -246,7 +265,7 @@ class LedgerTests(TestCase):
 
         self.assertContains(response, "Save as PDF")
         self.assertContains(response, "window.print()")
-        self.assertContains(response, "Donation and expense totals by kutumba")
+        self.assertContains(response, "Donation totals by kutumba")
         self.assertContains(response, "₹2,00,000.00")
 
     def test_inr_filter_uses_indian_digit_grouping(self):

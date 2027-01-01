@@ -31,7 +31,7 @@ class DonationForm(forms.ModelForm):
 class ExpenseForm(forms.ModelForm):
     class Meta:
         model = Expense
-        fields = ["date", "amount", "category", "paid_to", "kutumba", "payment_method", "reference", "notes"]
+        fields = ["date", "amount", "category", "paid_to", "payment_method", "reference", "notes"]
         widgets = {
             "date": DateInput(),
             "amount": forms.NumberInput(attrs={"min": "0.01", "step": "0.01"}),

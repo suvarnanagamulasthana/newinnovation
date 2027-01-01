@@ -27,7 +27,7 @@ class DonationAdmin(admin.ModelAdmin):
 
 @admin.register(Expense)
 class ExpenseAdmin(admin.ModelAdmin):
-    list_display = ["date", "category", "amount", "paid_to", "kutumba", "recorded_by"]
-    list_filter = ["date", "category", "kutumba", "payment_method"]
+    list_display = ["date", "category", "amount", "paid_to", "payment_method", "recorded_by"]
+    list_filter = ["date", "category", "payment_method"]
     search_fields = ["category", "paid_to", "reference"]
     date_hierarchy = "date"

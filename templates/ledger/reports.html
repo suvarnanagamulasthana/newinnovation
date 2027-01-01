@@ -25,35 +25,32 @@
   </form>
   <div class="summary-grid report-summary">
     <article class="summary-card"><span class="summary-label">Donations</span><strong>{{ donation_total|inr }}</strong></article>
-    <article class="summary-card"><span class="summary-label">Expenses</span><strong>{{ expense_total|inr }}</strong></article>
-    <article class="summary-card highlight"><span class="summary-label">Net</span><strong>{{ balance|inr }}</strong></article>
+    <article class="summary-card"><span class="summary-label">Temple account expenses</span><strong>{{ expense_total|inr }}</strong></article>
+    <article class="summary-card highlight"><span class="summary-label">Temple account balance</span><strong>{{ balance|inr }}</strong></article>
   </div>
 </section>
 <section class="panel">
-  <div class="section-heading"><div><h2>Kutumba totals</h2><p class="muted">Donation totals include the full amount for every kutumba linked to the donor.</p></div></div>
+  <div class="section-heading"><div><h2>Donations by kutumba</h2><p class="muted">Each donation is credited in full to every kutumba linked to its donor. Expenses belong to the temple account, not to kutumba.</p></div></div>
   <div class="chart-legend" aria-label="Chart legend">
     <span><i class="legend-dot donation-dot"></i>Donations</span>
-    <span><i class="legend-dot expense-dot"></i>Expenses</span>
   </div>
-  <div class="kutumba-chart" role="img" aria-label="Donation and expense totals by kutumba">
+  <div class="kutumba-chart" role="img" aria-label="Donation totals by kutumba">
     {% for row in chart_rows %}
     <div class="chart-row">
       <span class="chart-label">{{ row.name }}</span>
       <div class="chart-bars">
         <div class="chart-bar-line"><span class="bar-label">Donations</span><div class="bar-track"><div class="bar donation-bar" style="width: {{ row.donation_width }}%"></div></div><strong>{{ row.donations|inr }}</strong></div>
-        <div class="chart-bar-line"><span class="bar-label">Expenses</span><div class="bar-track"><div class="bar expense-bar" style="width: {{ row.expense_width }}%"></div></div><strong>{{ row.expenses|inr }}</strong></div>
       </div>
     </div>
     {% endfor %}
   </div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Kutumba</th><th>Donations</th><th>Expenses</th><th>Net</th></tr></thead>
+      <thead><tr><th>Kutumba</th><th>Donations</th></tr></thead>
       <tbody>
         {% for row in kutumba_rows %}
-        <tr><td>{{ row.kutumba.name }}</td><td>{{ row.donations|inr }}</td><td>{{ row.expenses|inr }}</td><td>{{ row.net|inr }}</td></tr>
+        <tr><td>{{ row.kutumba.name }}</td><td>{{ row.donations|inr }}</td></tr>
         {% endfor %}
-        <tr class="table-total"><td>General expenses (not assigned)</td><td>—</td><td>{{ general_expenses|inr }}</td><td>—</td></tr>
       </tbody>
     </table>
   </div>

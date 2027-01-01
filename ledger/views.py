@@ -60,11 +60,7 @@ def _report_data(request):
         start,
         end,
     )
-    expenses = _apply_date_range(
-        Expense.objects.select_related("kutumba", "recorded_by"),
-        start,
-        end,
-    )
+    expenses = _apply_date_range(Expense.objects.select_related("recorded_by"), start, end)
     donation_total = _total(donations)
     expense_total = _total(expenses)
     kutumba_rows = []
@@ -74,38 +70,18 @@ def _report_data(request):
             start,
             end,
         )
-        kutumba_expenses = _apply_date_range(Expense.objects.filter(kutumba=kutumba), start, end)
         kutumba_donation_total = _total(kutumba_donations)
-        kutumba_expense_total = _total(kutumba_expenses)
         kutumba_rows.append(
             {
                 "kutumba": kutumba,
                 "name": kutumba.name,
                 "donations": kutumba_donation_total,
-                "expenses": kutumba_expense_total,
-                "net": kutumba_donation_total - kutumba_expense_total,
             }
         )
-    general_expenses = _total(_apply_date_range(Expense.objects.filter(kutumba__isnull=True), start, end))
-    chart_rows = [
-        *kutumba_rows,
-        {
-            "name": "General (not assigned)",
-            "donations": Decimal("0.00"),
-            "expenses": general_expenses,
-            "net": -general_expenses,
-        },
-    ]
-    max_chart_value = max(
-        (max(row["donations"], row["expenses"]) for row in chart_rows),
-        default=Decimal("0.00"),
-    )
-    for row in chart_rows:
+    max_chart_value = max((row["donations"] for row in kutumba_rows), default=Decimal("0.00"))
+    for row in kutumba_rows:
         row["donation_width"] = (
             float(row["donations"] * 100 / max_chart_value) if max_chart_value else 0
-        )
-        row["expense_width"] = (
-            float(row["expenses"] * 100 / max_chart_value) if max_chart_value else 0
         )
     return {
         "start": start,
@@ -116,8 +92,7 @@ def _report_data(request):
         "expense_total": expense_total,
         "balance": donation_total - expense_total,
         "kutumba_rows": kutumba_rows,
-        "chart_rows": chart_rows,
-        "general_expenses": general_expenses,
+        "chart_rows": kutumba_rows,
     }
 
 
@@ -137,7 +112,7 @@ def dashboard(request):
     donation_total = _total(month_donations)
     expense_total = _total(month_expenses)
     recent_donations = list(Donation.objects.select_related("donor").prefetch_related("kutumbas")[:8])
-    recent_expenses = list(Expense.objects.select_related("kutumba")[:8])
+    recent_expenses = list(Expense.objects.all()[:8])
     recent = sorted(
         [*recent_donations, *recent_expenses],
         key=lambda item: (item.date, item.created_at),
@@ -235,7 +210,12 @@ def expense_create(request):
     return render(
         request,
         "ledger/entry_form.html",
-        {"form": form, "title": "Record expense", "submit_label": "Record expense"},
+        {
+            "form": form,
+            "title": "Record expense",
+            "submit_label": "Record expense",
+            "account_note": "All payments are recorded from the Suvarna Mulasthana account.",
+        },
     )
 
 
@@ -251,7 +231,12 @@ def expense_edit(request, pk):
     return render(
         request,
         "ledger/entry_form.html",
-        {"form": form, "title": "Edit expense", "submit_label": "Save changes"},
+        {
+            "form": form,
+            "title": "Edit expense",
+            "submit_label": "Save changes",
+            "account_note": "All payments are recorded from the Suvarna Mulasthana account.",
+        },
     )
 
 
@@ -289,11 +274,7 @@ def transactions(request):
         start,
         end,
     )
-    expenses = _apply_date_range(
-        Expense.objects.select_related("kutumba", "recorded_by"),
-        start,
-        end,
-    )
+    expenses = _apply_date_range(Expense.objects.select_related("recorded_by"), start, end)
     kind = request.GET.get("type", "")
     records = []
     if kind != "expense":
@@ -330,51 +311,50 @@ def export_excel(request):
     note_format = workbook.add_format({"text_wrap": True, "font_color": "#68766D"})
 
     summary = workbook.add_worksheet("Kutumba Summary")
-    summary_headers = ["Kutumba", "Donations (INR)", "Expenses (INR)", "Net (INR)"]
+    summary_headers = ["Kutumba", "Donations (INR)"]
     summary.write_row(0, 0, summary_headers, header_format)
     summary_rows = data["chart_rows"]
     for row_number, row in enumerate(summary_rows, start=1):
         summary.write_string(row_number, 0, row["name"])
         summary.write_number(row_number, 1, float(row["donations"]), money_format)
-        summary.write_number(row_number, 2, float(row["expenses"]), money_format)
-        summary.write_number(row_number, 3, float(row["net"]), money_format)
     totals_row = len(summary_rows) + 2
-    summary.write_string(totals_row, 0, "Overall totals", total_format)
+    summary.write_string(totals_row, 0, "Overall donations", total_format)
     summary.write_number(totals_row, 1, float(data["donation_total"]), total_format)
-    summary.write_number(totals_row, 2, float(data["expense_total"]), total_format)
-    summary.write_number(totals_row, 3, float(data["balance"]), total_format)
+    summary.write_string(totals_row + 1, 0, "Temple account expenses", total_format)
+    summary.write_number(totals_row + 1, 1, float(data["expense_total"]), total_format)
+    summary.write_string(totals_row + 2, 0, "Temple account balance", total_format)
+    summary.write_number(totals_row + 2, 1, float(data["balance"]), total_format)
     period = "All dates"
     if data["start"] or data["end"]:
         period = f"{data['start'] or 'Beginning'} to {data['end'] or 'Today'}"
-    summary.merge_range(totals_row + 2, 0, totals_row + 2, 3, f"Report period: {period}", note_format)
+    summary.merge_range(totals_row + 4, 0, totals_row + 4, 1, f"Report period: {period}", note_format)
     summary.merge_range(
-        totals_row + 3,
+        totals_row + 5,
         0,
-        totals_row + 3,
-        3,
-        "A donation is counted in full for each kutumba linked to its donor; kutumba totals may exceed overall donations.",
+        totals_row + 5,
+        1,
+        "Donations count in full for each linked kutumba. Expenses are paid from the Suvarna Mulasthana account.",
         note_format,
     )
     summary.set_column("A:A", 27)
-    summary.set_column("B:D", 19)
+    summary.set_column("B:B", 19)
     summary.freeze_panes(1, 0)
     summary.autofilter(0, 0, len(summary_rows), len(summary_headers) - 1)
 
     chart = workbook.add_chart({"type": "column"})
     last_summary_row = len(summary_rows)
-    for column, color in ((1, "#3D8051"), (2, "#C47A57")):
-        chart.add_series(
-            {
-                "name": ["Kutumba Summary", 0, column],
-                "categories": ["Kutumba Summary", 1, 0, last_summary_row, 0],
-                "values": ["Kutumba Summary", 1, column, last_summary_row, column],
-                "fill": {"color": color},
-                "border": {"none": True},
-            }
-        )
-    chart.set_title({"name": "Donations and expenses by kutumba"})
+    chart.add_series(
+        {
+            "name": ["Kutumba Summary", 0, 1],
+            "categories": ["Kutumba Summary", 1, 0, last_summary_row, 0],
+            "values": ["Kutumba Summary", 1, 1, last_summary_row, 1],
+            "fill": {"color": "#3D8051"},
+            "border": {"none": True},
+        }
+    )
+    chart.set_title({"name": "Donations by kutumba"})
     chart.set_y_axis({"num_format": '₹#,##,##0'})
-    chart.set_legend({"position": "bottom"})
+    chart.set_legend({"none": True})
     chart.set_size({"width": 720, "height": 400})
     summary.insert_chart("F2", chart)
 
@@ -426,12 +406,12 @@ def export_excel(request):
         donation_sheet.autofilter(0, 0, data["donations"].count(), len(donation_headers) - 1)
 
     expense_sheet = workbook.add_worksheet("Expenses")
-    expense_headers = ["Date", "Category", "Kutumba", "Paid to", "Amount (INR)", "Payment method", "Reference", "Notes"]
+    expense_headers = ["Date", "Paid from", "Category", "Paid to", "Amount (INR)", "Payment method", "Reference", "Notes"]
     expense_sheet.write_row(0, 0, expense_headers, header_format)
     for row_number, expense in enumerate(data["expenses"], start=1):
         expense_sheet.write_datetime(row_number, 0, expense.date, date_format)
-        expense_sheet.write_string(row_number, 1, expense.category)
-        expense_sheet.write_string(row_number, 2, expense.kutumba.name if expense.kutumba else "General")
+        expense_sheet.write_string(row_number, 1, "Suvarna Mulasthana")
+        expense_sheet.write_string(row_number, 2, expense.category)
         expense_sheet.write_string(row_number, 3, expense.paid_to or "")
         expense_sheet.write_number(row_number, 4, float(expense.amount), money_format)
         expense_sheet.write_string(row_number, 5, expense.get_payment_method_display())
@@ -464,7 +444,7 @@ def export_csv(request):
         end,
     )
     expenses = _apply_date_range(
-        Expense.objects.select_related("kutumba", "recorded_by"),
+        Expense.objects.select_related("recorded_by"),
         start,
         end,
     )
@@ -472,7 +452,20 @@ def export_csv(request):
     response = HttpResponse(content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = 'attachment; filename="suvarna-account-transactions.csv"'
     writer = csv.writer(response)
-    writer.writerow(["Type", "Date", "Amount (INR)", "Donor / Category", "Kutumba", "Paid to", "Method", "Reference", "Notes", "Recorded by"])
+    writer.writerow(
+        [
+            "Type",
+            "Date",
+            "Amount (INR)",
+            "Donor / Category",
+            "Kutumba / Paid from",
+            "Paid to",
+            "Method",
+            "Reference",
+            "Notes",
+            "Recorded by",
+        ]
+    )
     for donation in donations:
         writer.writerow(
             [
@@ -500,7 +493,7 @@ def export_csv(request):
                     expense.date,
                     expense.amount,
                     expense.category,
-                    expense.kutumba.name if expense.kutumba else "",
+                    "Suvarna Mulasthana",
                     expense.paid_to,
                     expense.get_payment_method_display(),
                     expense.reference,

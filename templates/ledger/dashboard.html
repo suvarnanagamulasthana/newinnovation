@@ -55,7 +55,7 @@
               <td class="amount income-text">+ {{ item.amount|inr }}</td>
             {% else %}
               <td><span class="badge expense">Expense</span></td>
-              <td>{{ item.category }}{% if item.paid_to %}<small>Paid to {{ item.paid_to }}</small>{% endif %}</td>
+              <td>{{ item.category }}<small>Paid from Suvarna Mulasthana account</small>{% if item.paid_to %}<small>Paid to {{ item.paid_to }}</small>{% endif %}</td>
               <td class="amount expense-text">− {{ item.amount|inr }}</td>
             {% endif %}
           </tr>
