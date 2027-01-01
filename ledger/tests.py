@@ -27,6 +27,13 @@ class LedgerTests(TestCase):
     def test_seed_migration_creates_eighteen_kutumba(self):
         self.assertEqual(Kutumba.objects.filter(name__startswith="Kutumba ").count(), 18)
 
+    def test_dashboard_has_temple_focused_welcome_and_quick_actions(self):
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertContains(response, "Every offering matters.")
+        self.assertContains(response, "DONOR COMMUNITY")
+        self.assertContains(response, "Record a donation")
+
     def test_donation_is_attributed_to_each_donor_kutumba_in_report(self):
         donation = Donation.objects.create(
             donor=self.donor,

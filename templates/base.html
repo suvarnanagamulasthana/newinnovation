@@ -11,7 +11,16 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar">
-    <a class="brand" href="{% url 'dashboard' %}">Suvarna Mulasthana <span>Accounts</span></a>
+    <a class="brand" href="{% url 'dashboard' %}">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" focusable="false">
+          <path d="M16 4c2.2 2.5 2.7 4.3 0 6.7C13.3 8.3 13.8 6.5 16 4Z" fill="currentColor"/>
+          <path d="M7 17.5c2.5-2.1 5.3-3.1 9-3.1s6.5 1 9 3.1c-1.6 4.1-4.6 6.4-9 6.4s-7.4-2.3-9-6.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M5 26h22M11 21.3l-2.7 4.2m12.7-4.2 2.7 4.2M12 17.2l4-3 4 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-copy"><strong>Suvarna Mulasthana</strong><small>Temple accounts</small></span>
+    </a>
     {% if user.is_authenticated %}
       <nav aria-label="Main navigation">
         <a {% if request.resolver_match.url_name == "dashboard" %}class="active" aria-current="page"{% endif %} href="{% url 'dashboard' %}">Overview</a>
