@@ -3,6 +3,7 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path("health/", views.healthcheck, name="healthcheck"),
     path("", views.dashboard, name="dashboard"),
     path("donors/", views.donors, name="donors"),
     path("donors/new/", views.donor_create, name="donor_create"),

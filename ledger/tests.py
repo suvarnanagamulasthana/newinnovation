@@ -1,9 +1,12 @@
+import os
 from io import BytesIO
 from zipfile import ZipFile
 from datetime import date
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
@@ -113,8 +116,12 @@ class LedgerTests(TestCase):
         )
         with ZipFile(BytesIO(response.content)) as workbook:
             self.assertIn("xl/charts/chart1.xml", workbook.namelist())
-            self.assertIn("Kutumba Summary", workbook.read("xl/workbook.xml").decode())
-            self.assertIn("Family A", workbook.read("xl/sharedStrings.xml").decode())
+            workbook_xml = workbook.read("xl/workbook.xml").decode()
+            shared_strings = workbook.read("xl/sharedStrings.xml").decode()
+            self.assertIn("Kutumba Summary", workbook_xml)
+            self.assertIn("Donors", workbook_xml)
+            self.assertIn("Family A", shared_strings)
+            self.assertIn("Test Donor", shared_strings)
 
     def test_report_contains_printable_chart_and_pdf_action(self):
         donation = Donation.objects.create(donor=self.donor, amount=Decimal("200000.00"), date=date(2027, 1, 1))
@@ -129,3 +136,24 @@ class LedgerTests(TestCase):
 
     def test_inr_filter_uses_indian_digit_grouping(self):
         self.assertEqual(inr(Decimal("200000.00")), "₹2,00,000.00")
+
+    def test_healthcheck_is_public(self):
+        self.client.logout()
+        response = self.client.get(reverse("healthcheck"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content, b"ok")
+
+    def test_bootstrap_admin_creates_a_superuser_and_is_idempotent(self):
+        with patch.dict(
+            os.environ,
+            {
+                "DJANGO_SUPERUSER_USERNAME": "first-admin",
+                "DJANGO_SUPERUSER_PASSWORD": "a-strong-initial-password-123",
+            },
+        ):
+            call_command("bootstrap_admin", verbosity=0)
+            call_command("bootstrap_admin", verbosity=0)
+
+        admin = get_user_model().objects.get(username="first-admin")
+        self.assertTrue(admin.is_superuser)
+        self.assertTrue(admin.check_password("a-strong-initial-password-123"))

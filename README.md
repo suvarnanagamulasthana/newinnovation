@@ -30,8 +30,16 @@ python manage.py runserver
 
 Open `http://127.0.0.1:8000`. Sign in with the superuser, then use **Manage** to create staff accounts for other authorized users. Keep access limited to trusted account keepers.
 
-## Hosting and data protection
+## Free online hosting
 
-The app uses a central SQLite database by default. For a small single-server deployment, keep `db.sqlite3` on persistent storage and arrange regular encrypted backups. Do not commit the database or real donor/accounting data.
+The repository includes a Render Blueprint for the app. It expects a separate PostgreSQL database URL, for example from a free Neon project. The app can cost zero while both providers' free plans are available and within their limits; plans and retention rules change, so confirm them before entering real donor or account records. Free web services may pause when idle. Keep a regular Excel export and a separate database backup; an Excel export is useful for records but is not a full database restore.
 
-For production, set `DJANGO_DEBUG=false`, `DJANGO_SECRET_KEY` to a long random secret (at least 50 characters), and `DJANGO_ALLOWED_HOSTS` to the app's hostname(s). Serve only over HTTPS. HTTPS redirect, HSTS, and secure-cookie settings activate when debug mode is off. Back up the database before upgrades and test restoring backups. Choose a managed database and deployment platform before production use; the current SQLite configuration is intended for a single application host.
+1. Create your own accounts at [Neon](https://neon.tech) and [Render](https://render.com). In Neon, create a free PostgreSQL project and copy its connection URL. Do not post or send this URL or your passwords.
+2. In Render, choose **New → Blueprint**, connect this GitHub repository, and select `main`.
+3. When asked for environment values, enter the database URL, an administrator username, and a strong temporary administrator password. Render generates the Django secret automatically.
+4. Before confirming, check that Render and Neon both show a free plan. If either asks you to choose a paid plan, stop; no paid service is required by this repository.
+5. After the deployment succeeds, open the `.onrender.com` address shown by Render and sign in with that administrator account. Use **Manage** to create accounts for trusted account keepers.
+6. Remove `DJANGO_SUPERUSER_PASSWORD` from the Render environment settings after the first successful startup. The administrator account remains in the database.
+7. Download the Excel report regularly using **Reports → Export Excel**. For restoring the app after a problem, also use the database provider's backup/export feature and test that it can be restored.
+
+The app switches from local SQLite to PostgreSQL when `DATABASE_URL` is set. HTTPS and secure cookies are enabled when debug mode is off. Free plans may sleep, have usage limits, or change their terms; this setup is intended to keep costs at zero, not to provide a service-level guarantee.

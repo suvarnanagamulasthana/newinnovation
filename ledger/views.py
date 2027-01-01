@@ -296,6 +296,29 @@ def export_excel(request):
     chart.set_size({"width": 720, "height": 400})
     summary.insert_chart("F2", chart)
 
+    donor_sheet = workbook.add_worksheet("Donors")
+    donor_headers = ["Name", "Phone", "Kutumba", "Notes"]
+    donor_sheet.write_row(0, 0, donor_headers, header_format)
+    for row_number, donor in enumerate(
+        Donor.objects.prefetch_related("kutumbas").order_by("name"),
+        start=1,
+    ):
+        donor_sheet.write_string(row_number, 0, donor.name)
+        donor_sheet.write_string(row_number, 1, donor.phone or "")
+        donor_sheet.write_string(
+            row_number,
+            2,
+            ", ".join(kutumba.name for kutumba in donor.kutumbas.all()),
+        )
+        donor_sheet.write_string(row_number, 3, donor.notes or "")
+    donor_sheet.set_column("A:A", 28)
+    donor_sheet.set_column("B:B", 18)
+    donor_sheet.set_column("C:C", 30)
+    donor_sheet.set_column("D:D", 45)
+    donor_sheet.freeze_panes(1, 0)
+    if donor_sheet.dim_rowmax:
+        donor_sheet.autofilter(0, 0, donor_sheet.dim_rowmax, len(donor_headers) - 1)
+
     donation_sheet = workbook.add_worksheet("Donations")
     donation_headers = ["Date", "Donor", "Kutumba", "Amount (INR)", "Payment method", "Reference", "Notes"]
     donation_sheet.write_row(0, 0, donation_headers, header_format)
@@ -405,3 +428,7 @@ def export_csv(request):
             ]
         )
     return response
+
+
+def healthcheck(request):
+    return HttpResponse("ok", content_type="text/plain")
