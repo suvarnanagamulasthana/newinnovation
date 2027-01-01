@@ -42,6 +42,32 @@
       </form>
     {% endif %}
   </header>
+  {% if user.is_authenticated %}
+    <nav class="mobile-nav" aria-label="Mobile navigation">
+      <a {% if request.resolver_match.url_name == "dashboard" %}class="active" aria-current="page"{% endif %} href="{% url 'dashboard' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7v10a1 1 0 0 1-1 1h-5.3v-6.4h-4.4V21H4.5a1 1 0 0 1-1-1V10Z"/></svg>
+        <span>Home</span>
+      </a>
+      <a {% if request.resolver_match.url_name == "donors" or request.resolver_match.url_name == "donor_create" or request.resolver_match.url_name == "donor_edit" %}class="active" aria-current="page"{% endif %} href="{% url 'donors' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20v-1.6a5.5 5.5 0 0 1 11 0V20h-11Zm12.2-14a3.1 3.1 0 0 1 0 6m1 3.1a4.8 4.8 0 0 1 3.8 4.7v.2h-4.1"/></svg>
+        <span>Donors</span>
+      </a>
+      <a {% if request.resolver_match.url_name == "transactions" or request.resolver_match.url_name == "donation_create" or request.resolver_match.url_name == "expense_create" or request.resolver_match.url_name == "donation_edit" or request.resolver_match.url_name == "expense_edit" %}class="active" aria-current="page"{% endif %} href="{% url 'transactions' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h8l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/><path d="M14.5 3.8V8h4.2M9 12h6m-6 4h6"/></svg>
+        <span>Ledger</span>
+      </a>
+      <a {% if request.resolver_match.url_name == "reports" %}class="active" aria-current="page"{% endif %} href="{% url 'reports' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11m5 9V5m5 15v-7m5 7V8M2.5 21h19"/></svg>
+        <span>Reports</span>
+      </a>
+      {% if user.is_staff %}
+        <a href="{% url 'admin:index' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5.3c0 4.7-3 7.7-7 9.7-4-2-7-5-7-9.7V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Manage</span>
+        </a>
+      {% endif %}
+    </nav>
+  {% endif %}
   <main class="page" id="main">
     {% for message in messages %}
       <div class="notice {{ message.tags }}">{{ message }}</div>

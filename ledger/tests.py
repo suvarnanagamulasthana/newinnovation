@@ -36,6 +36,26 @@ class LedgerTests(TestCase):
         self.assertContains(response, "DONOR COMMUNITY")
         self.assertContains(response, "Record a donation")
 
+    def test_mobile_navigation_has_consistent_icon_labels_and_staff_manage_access(self):
+        response = self.client.get(reverse("dashboard"))
+
+        self.assertContains(response, 'class="mobile-nav"')
+        self.assertContains(response, "Home")
+        self.assertContains(response, "Donors")
+        self.assertContains(response, "Ledger")
+        self.assertContains(response, "Reports")
+        self.assertNotContains(response, ">Manage</span>")
+
+        admin = get_user_model().objects.create_user(
+            username="mobile-admin",
+            password="test-password-123",
+            is_staff=True,
+        )
+        self.client.force_login(admin)
+        response = self.client.get(reverse("dashboard"))
+        self.assertContains(response, ">Manage</span>")
+        self.assertContains(response, f'href="{reverse("admin:index")}"')
+
     def test_dashboard_includes_installable_app_manifest_and_instructions(self):
         response = self.client.get(reverse("dashboard"))
 
