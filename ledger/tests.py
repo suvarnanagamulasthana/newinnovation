@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase
 from django.urls import reverse
 
@@ -157,3 +158,37 @@ class LedgerTests(TestCase):
         admin = get_user_model().objects.get(username="first-admin")
         self.assertTrue(admin.is_superuser)
         self.assertTrue(admin.check_password("a-strong-initial-password-123"))
+
+    def test_bootstrap_admin_can_reset_an_existing_superuser_password(self):
+        admin = get_user_model().objects.create_superuser(
+            username="first-admin",
+            email="",
+            password="old-password-456",
+        )
+        with patch.dict(
+            os.environ,
+            {
+                "DJANGO_SUPERUSER_USERNAME": "first-admin",
+                "DJANGO_SUPERUSER_RESET_PASSWORD": "Brand-new-secure-phrase-492!",
+            },
+            clear=True,
+        ):
+            call_command("bootstrap_admin", verbosity=0)
+
+        admin.refresh_from_db()
+        self.assertTrue(admin.check_password("Brand-new-secure-phrase-492!"))
+
+    def test_bootstrap_admin_refuses_password_reset_for_non_superuser(self):
+        with patch.dict(
+            os.environ,
+            {
+                "DJANGO_SUPERUSER_USERNAME": self.user.username,
+                "DJANGO_SUPERUSER_RESET_PASSWORD": "Brand-new-secure-phrase-492!",
+            },
+            clear=True,
+        ):
+            with self.assertRaises(CommandError):
+                call_command("bootstrap_admin", verbosity=0)
+
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("test-password-123"))

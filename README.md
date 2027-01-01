@@ -43,3 +43,7 @@ The repository includes a Render Blueprint for the app. It expects a separate Po
 7. Download the Excel report regularly using **Reports → Export Excel**. For restoring the app after a problem, also use the database provider's backup/export feature and test that it can be restored.
 
 The app switches from local SQLite to PostgreSQL when `DATABASE_URL` is set. HTTPS and secure cookies are enabled when debug mode is off. Free plans may sleep, have usage limits, or change their terms; this setup is intended to keep costs at zero, not to provide a service-level guarantee.
+
+### Reset a forgotten administrator password on Render
+
+If the Render plan does not provide Shell access, open the web service's **Environment** settings and add `DJANGO_SUPERUSER_RESET_PASSWORD` with the new password. Keep the existing `DJANGO_SUPERUSER_USERNAME` value, save the change, and wait for the redeploy to finish. Then remove `DJANGO_SUPERUSER_RESET_PASSWORD` and save again. The reset setting changes the password whenever the service starts, so remove it as soon as the redeploy succeeds. The password must pass Django's password-strength checks.
