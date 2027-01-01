@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Reports · Suvarna Mulasthana Accounts{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">Account summaries</p><h1>Reports</h1><p class="muted">Review donations and expenses by date and kutumba.</p></div>
+  <a class="button secondary" href="{% url 'export_csv' %}?start={{ start|date:'Y-m-d' }}&end={{ end|date:'Y-m-d' }}">Export CSV</a>
+</div>
+<section class="panel">
+  <form class="filter-form" method="get">
+    <div class="field"><label for="start">From</label><input id="start" type="date" name="start" value="{{ start|date:'Y-m-d' }}"></div>
+    <div class="field"><label for="end">To</label><input id="end" type="date" name="end" value="{{ end|date:'Y-m-d' }}"></div>
+    <button class="button secondary" type="submit">Apply dates</button>
+    {% if start or end %}<a class="text-link" href="{% url 'reports' %}">Clear</a>{% endif %}
+  </form>
+  <div class="summary-grid report-summary">
+    <article class="summary-card"><span class="summary-label">Donations</span><strong>₹{{ donation_total|floatformat:2 }}</strong></article>
+    <article class="summary-card"><span class="summary-label">Expenses</span><strong>₹{{ expense_total|floatformat:2 }}</strong></article>
+    <article class="summary-card highlight"><span class="summary-label">Net</span><strong>₹{{ balance|floatformat:2 }}</strong></article>
+  </div>
+</section>
+<section class="panel">
+  <div class="section-heading"><div><h2>Kutumba totals</h2><p class="muted">Donation totals include the full amount for every kutumba linked to the donor.</p></div></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Kutumba</th><th>Donations</th><th>Expenses</th><th>Net</th></tr></thead>
+      <tbody>
+        {% for row in kutumba_rows %}
+        <tr><td>{{ row.kutumba.name }}</td><td>₹{{ row.donations|floatformat:2 }}</td><td>₹{{ row.expenses|floatformat:2 }}</td><td>₹{{ row.net|floatformat:2 }}</td></tr>
+        {% endfor %}
+        <tr class="table-total"><td>General expenses (not assigned)</td><td>—</td><td>₹{{ general_expenses|floatformat:2 }}</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Overview · Suvarna Mulasthana Accounts{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Paniyoor · Temple accounts</p>
+    <h1>Overview</h1>
+    <p class="muted">A clear view of donations and expenses recorded this month.</p>
+  </div>
+  <div class="actions">
+    <a class="button secondary" href="{% url 'expense_create' %}">Add expense</a>
+    <a class="button primary" href="{% url 'donation_create' %}">Record donation</a>
+  </div>
+</div>
+<section class="summary-grid">
+  <article class="summary-card">
+    <span class="summary-label">Donations this month</span>
+    <strong>₹{{ month_donations|floatformat:2 }}</strong>
+  </article>
+  <article class="summary-card">
+    <span class="summary-label">Expenses this month</span>
+    <strong>₹{{ month_expenses|floatformat:2 }}</strong>
+  </article>
+  <article class="summary-card highlight">
+    <span class="summary-label">Net this month</span>
+    <strong>₹{{ month_balance|floatformat:2 }}</strong>
+  </article>
+  <article class="summary-card">
+    <span class="summary-label">Donors</span>
+    <strong>{{ donor_count }}</strong>
+  </article>
+</section>
+<section class="panel">
+  <div class="section-heading">
+    <div><h2>Recent activity</h2><p class="muted">Latest recorded donations and expenses</p></div>
+    <a class="text-link" href="{% url 'transactions' %}">View all</a>
+  </div>
+  {% if recent %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Type</th><th>Details</th><th>Amount</th></tr></thead>
+        <tbody>
+          {% for item in recent %}
+          <tr>
+            <td>{{ item.date|date:"d M Y" }}</td>
+            {% if item.donor_id %}
+              <td><span class="badge income">Donation</span></td>
+              <td>{{ item.donor.name }}<small>{% for kutumba in item.kutumbas.all %}{{ kutumba.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</small></td>
+              <td class="amount income-text">+ ₹{{ item.amount|floatformat:2 }}</td>
+            {% else %}
+              <td><span class="badge expense">Expense</span></td>
+              <td>{{ item.category }}{% if item.paid_to %}<small>Paid to {{ item.paid_to }}</small>{% endif %}</td>
+              <td class="amount expense-text">− ₹{{ item.amount|floatformat:2 }}</td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state"><strong>No activity yet</strong><p>Record the first donation or expense to get started.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

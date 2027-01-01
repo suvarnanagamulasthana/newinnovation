@@ -1,0 +1,35 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Suvarna Mulasthana Accounts{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'ledger/app.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{% url 'dashboard' %}">Suvarna Mulasthana <span>Accounts</span></a>
+    {% if user.is_authenticated %}
+      <nav aria-label="Main navigation">
+        <a href="{% url 'dashboard' %}">Overview</a>
+        <a href="{% url 'donors' %}">Donors</a>
+        <a href="{% url 'transactions' %}">Transactions</a>
+        <a href="{% url 'reports' %}">Reports</a>
+        <a href="{% url 'admin:index' %}">Manage</a>
+      </nav>
+      <form class="logout-form" method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <span>{{ user.get_short_name|default:user.username }}</span>
+        <button class="link-button" type="submit">Sign out</button>
+      </form>
+    {% endif %}
+  </header>
+  <main class="page">
+    {% for message in messages %}
+      <div class="notice {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
